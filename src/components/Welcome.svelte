@@ -103,7 +103,7 @@
   /* The wheel follows the height, so a wide but low window would open a hole
    * beside it. Narrowing the page keeps the two together. */
   @media (min-width: 761px) and (max-width: 1199px) and (max-height: 640px) {
-    .welcome-inner { width: min(1000px, 100%); }
+    .welcome-inner { width: min(940px, 100%); }
   }
   /* Large monitors: same composition, scaled up with HeroWheel. */
   @media (min-width: 1800px) and (min-height: 900px) {
