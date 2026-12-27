@@ -1,0 +1,33 @@
+# Changelog
+
+All notable changes to this project are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-27
+
+First version.
+
+### Added
+
+- Live A4 preview: a real 210 x 297 mm page, scaled to the viewport, with the printed page breaks marked on it.
+- Three single-column templates (Classic, Modern, Compact), three text sizes, and five accent colors.
+- ATS score, drawn as a wheel with one petal per check, built from twelve transparent checks covering contact details, dates, bullet quality, quantified impact, action verbs, skills, links, and length, with a concrete tip for every failed check.
+- Editor for profile, summary, experience, education, skills, projects, certifications, and languages, with section reordering, hiding, and entry reordering.
+- Autosave to `localStorage`, writing immediately when the tab is hidden or closed, and adopting valid writes from other tabs so open tabs converge.
+- JSON export and import, including drag-and-drop import anywhere on the page, a 1 MB limit, structural validation, field-level repair, and an overwrite confirmation.
+- Print pipeline in pure CSS: the paper is the only element that prints, accent colors are preserved, and entries never split across pages.
+- English and Bahasa Indonesia interface with a separate paper language for the printed CV.
+- Focus mode for reviewing the paper, mobile editor and preview tabs, full keyboard support for the tabs pattern, and reduced-motion handling.
+- Static 404 page, canonical link, and Open Graph metadata derived from the configured production origin.
+- Several CVs per browser: create, duplicate, rename, delete, and switch.
+- Undo and redo, kept separately for each CV, and an Undo button after deleting, importing, or starting over.
+- A button on every failed check that takes you to the field or setting that fixes it.
+- Job ad matching, a plain-text view with copy and download, and live word and skill counters.
+- Preview zoom.
+- List editing for bullets: Enter splits, Backspace joins, Alt with an arrow reorders, and a pasted list becomes separate bullets.
+- A strip for jumping between sections.
+- Day and night themes, offline use, an installable app manifest, and a warning when the browser refuses to save.
+- "Open a saved file" and the theme switch on the welcome screen.

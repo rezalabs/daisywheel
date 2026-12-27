@@ -1,0 +1,12 @@
+---
+import Layout from '../layouts/Layout.astro';
+import App from '../components/App.svelte';
+import { APP_NAME } from '../lib/site';
+---
+
+<Layout
+  title={`${APP_NAME} · Your CV, ATS-ready`}
+  description="Write an ATS-friendly CV beside a live A4 page, check it against twelve plain rules, and save a print-ready PDF. No account, no server: everything stays in your browser."
+>
+  <App client:load />
+</Layout>

@@ -1,0 +1,87 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { APP_NAME } from '../lib/site';
+import { PETAL_STEP, petalPath } from '../lib/petal';
+
+const PETAL = petalPath(6, 47, 18.5);
+/** The petal that came off, at two o'clock. */
+const MISSING = 2;
+const petals = Array.from({ length: 360 / PETAL_STEP }, (_, i) => i).filter((i) => i !== MISSING);
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const asset = (path: string) => `${base}${path}`;
+---
+
+<Layout
+  title={`Page not found · ${APP_NAME}`}
+  description={`This page does not exist. Head back to ${APP_NAME} and carry on with your CV.`}
+  noindex
+>
+  <main class="nf on-casing">
+    <div class="nf-inner">
+      <a class="nf-brand" href={base}>
+        <img src={asset('favicon.svg')} alt="" width="34" height="34" />
+        <span>{APP_NAME}</span>
+      </a>
+      <svg class="nf-wheel" viewBox="-50 -50 142 126" aria-hidden="true">
+        {petals.map((i) => <path class="petal" d={PETAL} transform={`rotate(${i * PETAL_STEP})`} />)}
+        <path class="petal" d={PETAL} transform="translate(42 58) rotate(99)" />
+        <circle class="hub" r="17.5" />
+        <text class="code" y="4.6">404</text>
+      </svg>
+      <div class="nf-text">
+        <h1 class="nf-title">Page not found</h1>
+        <p class="nf-copy">This page does not exist. Anything you wrote in {APP_NAME} is still saved in this browser.</p>
+        <p class="nf-copy" lang="id">Halaman ini tidak ada. Apa pun yang sudah kamu tulis di {APP_NAME} tetap tersimpan di browser ini.</p>
+        <a class="btn large primary nf-btn" href={base}>Back to {APP_NAME}</a>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .nf {
+    display: grid;
+    height: 100dvh;
+    min-height: 480px;
+    padding: var(--space-5) var(--space-6);
+    overflow-y: auto;
+  }
+  .nf-inner {
+    display: grid;
+    grid-template: auto 1fr / minmax(0, 1fr) minmax(0, 420px);
+    gap: var(--space-5) var(--space-7);
+    align-items: center;
+    width: min(980px, 100%);
+    margin: 0 auto;
+  }
+  .nf-brand {
+    grid-column: 1 / -1;
+    display: inline-flex;
+    align-items: center;
+    justify-self: start;
+    gap: var(--space-2);
+    font-family: var(--font-display);
+    font-size: 21px;
+    font-weight: var(--weight-display);
+    color: var(--text);
+    text-decoration: none;
+    border-radius: var(--radius-control);
+  }
+  .nf-brand img { display: block; }
+  .nf-text { grid-area: 2 / 1; }
+  .nf-wheel { grid-area: 2 / 2; display: block; width: 100%; height: auto; overflow: visible; }
+  .petal { fill: var(--petal); }
+  .hub { fill: var(--yolk); }
+  .code { font-family: var(--font-display); font-size: 13px; font-weight: var(--weight-display); text-anchor: middle; fill: var(--text-on-yolk); }
+  .nf-title { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: var(--weight-display); line-height: 1.05; }
+  .nf-copy { margin: var(--space-4) 0 0; max-width: 46ch; line-height: 1.6; }
+  .nf-btn { margin-top: var(--space-6); }
+
+  @media (max-width: 760px) {
+    .nf { padding: var(--space-4); }
+    .nf-inner { grid-template: auto auto auto / minmax(0, 1fr); align-content: start; gap: var(--space-4); }
+    .nf-wheel { grid-area: 2 / 1; width: min(260px, 70%); }
+    .nf-text { grid-area: 3 / 1; }
+    .nf-btn { margin-top: var(--space-5); }
+  }
+</style>

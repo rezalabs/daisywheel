@@ -1,0 +1,74 @@
+---
+import '@fontsource/solway/latin-800.css';
+import '@fontsource-variable/plus-jakarta-sans';
+import '../styles/global.css';
+import { APP_NAME } from '../lib/site';
+import { RESUME_KEY, UI_KEY } from '../lib/storage';
+
+interface Props {
+  title: string;
+  description: string;
+  /** Error documents stay out of search indexes and carry no canonical. */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const base = import.meta.env.BASE_URL.endsWith('/') ? import.meta.env.BASE_URL : `${import.meta.env.BASE_URL}/`;
+const asset = (path: string) => `${base}${path}`;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const ogImage = new URL(asset('og.jpg'), Astro.site).href;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href={asset('favicon.ico')} sizes="32x32" />
+    <link rel="icon" type="image/svg+xml" href={asset('favicon.svg')} />
+    <link rel="apple-touch-icon" href={asset('apple-touch-icon.png')} />
+    <link rel="manifest" href={asset('site.webmanifest')} />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {noindex ? (
+      <meta name="robots" content="noindex" />
+    ) : (
+      <Fragment>
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+      </Fragment>
+    )}
+    <meta property="og:site_name" content={APP_NAME} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="675" />
+    <meta
+      property="og:image:alt"
+      content={`${APP_NAME}: A CV that software can read and people want to. Beside the headline, a CV page in front of a large daisy whose petals are the arms of a print wheel.`}
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="color-scheme" content="light dark" />
+    {/* The casing color of each theme, as sRGB for the browser chrome. */}
+    <meta name="theme-color" content="#1d7a4a" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#014124" media="(prefers-color-scheme: dark)" />
+    {/* Before first paint: apply the stored theme, and keep the prerendered
+        welcome screen from flashing over a returning visitor's CV. */}
+    <script is:inline define:vars={{ uiKey: UI_KEY, resumeKey: RESUME_KEY }}>
+      try {
+        const theme = JSON.parse(localStorage.getItem(uiKey) || '{}').theme;
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+        if (localStorage.getItem(resumeKey)) document.documentElement.dataset.returning = '';
+      } catch {
+        /* Storage is blocked: the defaults are fine. */
+      }
+    </script>
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
