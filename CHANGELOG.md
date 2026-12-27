@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Link RezaLabs from the welcome screen and CV menu credits.
 
+### Changed
+
+- Remove the redundant privacy sentence from the welcome screen and keep the credit separator in the accessible text.
+
 ## [0.1.1] - 2026-12-27
 
 ### Fixed

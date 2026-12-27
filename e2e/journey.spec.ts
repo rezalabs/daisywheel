@@ -17,7 +17,9 @@ async function loadSample(page: Page): Promise<void> {
 test('welcome screen greets first-time visitors and starts blank', async ({ page }) => {
   await page.goto('/daisywheel/');
   await expect(page.getByRole('heading', { name: WELCOME_HEADLINE })).toBeVisible();
-  await expect(page.getByText('no server, no account, no tracking')).toBeVisible();
+  await expect(page.getByText('No account, no server: everything stays in your browser.')).toBeVisible();
+  await expect(page.getByText('Privacy first')).toHaveCount(0);
+  await expect(page.locator('.welcome-credits')).toHaveText('Source code on GitHub · Made by RezaLabs');
   await expect(page.getByRole('link', { name: 'Made by RezaLabs' })).toHaveAttribute('href', 'https://rezalabs.com');
 
   await page.getByRole('button', { name: 'Start blank' }).click();

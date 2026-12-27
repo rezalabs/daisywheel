@@ -43,7 +43,6 @@ const id = {
   'welcome.open': 'Buka berkas tersimpan',
   'welcome.wheel': 'Dua belas cek. Pilih satu kelopak.',
   'welcome.points': 'dari 100 poin',
-  'welcome.privacy': 'Privasi dulu: tidak ada server, tidak ada akun, tidak ada pelacakan.',
 
   'confirm.importTitle': 'Timpa CV yang sekarang?',
   'confirm.importBody': 'Berkas ini akan menggantikan CV yang sedang terbuka. Berubah pikiran? Kamu bisa mengurungkannya selama tab ini terbuka.',
@@ -313,7 +312,6 @@ const en: Record<Key, string> = {
   'welcome.open': 'Open a saved file',
   'welcome.wheel': 'The twelve checks. Pick a petal.',
   'welcome.points': 'of 100 points',
-  'welcome.privacy': 'Privacy first: no server, no account, no tracking.',
 
   'confirm.importTitle': 'Replace the current CV?',
   'confirm.importBody': 'This file takes the place of the CV you have open. Changed your mind? You can undo it until you close this tab.',

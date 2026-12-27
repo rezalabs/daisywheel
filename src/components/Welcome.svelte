@@ -44,10 +44,9 @@
           <button class="btn large" type="button" onclick={onsample}>{t('welcome.sample')}</button>
           <button class="btn large quiet" type="button" onclick={onimport}>{t('welcome.open')}</button>
         </div>
-        <p class="welcome-privacy">
-          {t('welcome.privacy')}
+        <p class="welcome-credits">
           <a class="welcome-source" href={REPO_URL} target="_blank" rel="noopener noreferrer">{t('app.source')}</a>
-          <span aria-hidden="true"> · </span>
+          <span class="welcome-sep">·</span>
           <a class="welcome-source" href={MAKER_URL} target="_blank" rel="noopener noreferrer">{t('app.maker')}</a>
         </p>
       </div>
@@ -88,7 +87,8 @@
   }
   .welcome-sub { margin: var(--space-5) 0 0; max-width: 46ch; font-size: 17px; line-height: 1.55; }
   .welcome-actions { display: flex; flex-wrap: wrap; gap: var(--space-3); margin-top: var(--space-6); }
-  .welcome-privacy { margin: var(--space-5) 0 0; max-width: 60ch; font-size: var(--text-sm); color: var(--text-muted); }
+  .welcome-credits { margin: var(--space-5) 0 0; max-width: 60ch; font-size: var(--text-sm); color: var(--text-muted); }
+  .welcome-sep { margin-inline: 0.25em; }
   .welcome-source { font-weight: 700; color: var(--text); text-underline-offset: 3px; border-radius: 2px; }
   .welcome-source:hover { color: var(--action-hover); }
 
@@ -100,7 +100,7 @@
     .welcome-sub { margin-top: var(--space-4); }
     .welcome-actions { gap: var(--space-2); margin-top: var(--space-5); }
     .welcome-actions .btn { padding: 0 20px; }
-    .welcome-privacy { margin-top: var(--space-4); }
+    .welcome-credits { margin-top: var(--space-4); }
   }
   /* The wheel follows the height, so a wide but low window would open a hole
    * beside it. Narrowing the page keeps the two together. */
