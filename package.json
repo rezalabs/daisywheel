@@ -1,7 +1,7 @@
 {
   "name": "daisywheel",
   "type": "module",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Daisywheel: a privacy-first resume and CV builder that produces ATS-friendly, print-ready A4 PDFs in the browser.",
   "license": "MIT",
