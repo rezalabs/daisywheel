@@ -5,7 +5,7 @@
   import LangSwitch from './LangSwitch.svelte';
   import ThemeButton from './ThemeButton.svelte';
   import { t } from '../lib/store.svelte';
-  import { REPO_URL } from '../lib/site';
+  import { MAKER_URL, REPO_URL } from '../lib/site';
 
   let {
     onstart,
@@ -47,6 +47,8 @@
         <p class="welcome-privacy">
           {t('welcome.privacy')}
           <a class="welcome-source" href={REPO_URL} target="_blank" rel="noopener noreferrer">{t('app.source')}</a>
+          <span aria-hidden="true"> · </span>
+          <a class="welcome-source" href={MAKER_URL} target="_blank" rel="noopener noreferrer">{t('app.maker')}</a>
         </p>
       </div>
       <HeroWheel />

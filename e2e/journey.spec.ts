@@ -18,6 +18,7 @@ test('welcome screen greets first-time visitors and starts blank', async ({ page
   await page.goto('/daisywheel/');
   await expect(page.getByRole('heading', { name: WELCOME_HEADLINE })).toBeVisible();
   await expect(page.getByText('no server, no account, no tracking')).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Made by RezaLabs' })).toHaveAttribute('href', 'https://rezalabs.com');
 
   await page.getByRole('button', { name: 'Start blank' }).click();
   await expect(page.getByLabel('Full name')).toBeVisible();

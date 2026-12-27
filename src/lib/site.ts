@@ -10,3 +10,6 @@ export const SITE_URL = 'https://rezalabs.github.io/daisywheel';
 
 /** Public source repository, linked from the CV menu and the welcome screen. */
 export const REPO_URL = 'https://github.com/rezalabs/daisywheel';
+
+/** RezaLabs website, linked from the app credits. */
+export const MAKER_URL = 'https://rezalabs.com';

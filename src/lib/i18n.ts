@@ -9,6 +9,7 @@ const id = {
   'app.name': APP_NAME,
   'app.tagline': 'CV kamu, lolos ATS.',
   'app.source': 'Kode sumber di GitHub',
+  'app.maker': 'Dibuat oleh RezaLabs',
 
   'topbar.sample': 'Contoh',
   'topbar.import': 'Impor',
@@ -278,6 +279,7 @@ const en: Record<Key, string> = {
   'app.name': APP_NAME,
   'app.tagline': 'Your CV, ATS-ready.',
   'app.source': 'Source code on GitHub',
+  'app.maker': 'Made by RezaLabs',
 
   'topbar.sample': 'Sample',
   'topbar.import': 'Import',

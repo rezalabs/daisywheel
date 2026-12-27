@@ -83,6 +83,7 @@ test('the length check switches to Compact and focuses the template control', as
 test('several CVs: duplicate, tailor, switch, rename, delete, and undo the delete', async ({ page }) => {
   await loadSample(page);
   await menu(page).click();
+  await expect(page.getByRole('link', { name: 'Made by RezaLabs' })).toHaveAttribute('href', 'https://rezalabs.com');
   await page.getByRole('button', { name: 'Duplicate: Senior Product Designer' }).click();
   await expect(menu(page)).toHaveText(/Senior Product Designer \(copy\)/);
 
