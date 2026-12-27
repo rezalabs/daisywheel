@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/rezalabs/daisywheel/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/rezalabs/daisywheel/actions/workflows/ci.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Node.js](https://img.shields.io/badge/node-%3E%3D22.23.4-brightgreen.svg)](package.json)
 
-**CV kamu, lolos ATS.** A resume and CV builder that produces clean, ATS-friendly, print-ready A4 PDFs, entirely in your browser. No account, no server, no tracking.
+**Your CV, ATS-ready.** A resume and CV builder that produces clean, ATS-friendly, print-ready A4 PDFs, entirely in your browser. No account, no server, no tracking.
 
 Production origin: <https://rezalabs.github.io/daisywheel/>
 
