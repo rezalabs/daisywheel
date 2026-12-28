@@ -496,7 +496,7 @@ const en: Record<Key, string> = {
   'pv.empty': 'A blank sheet, loaded and ready. Start with Personal details and it prints here.',
   'pv.paperRegion': 'A4 CV paper',
   'pv.pagesWarn':
-    'CVs over 3 pages rarely get read to the end. Try the Compact template or trim content.',
+    'CVs of 3 or more pages rarely get read to the end. Try the Compact template or trim content.',
 
   'sc.title': 'ATS score',
   'sc.indicative': 'indicative',
