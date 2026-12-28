@@ -14,6 +14,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Remove the redundant privacy sentence from the welcome screen and keep the credit separator in the accessible text.
 
+### Fixed
+
+- Treat short slash terms such as A/B testing, CI/CD, and UI/UX as terms when matching a job ad.
+
 ## [0.1.1] - 2026-12-27
 
 ### Fixed

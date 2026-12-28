@@ -50,6 +50,37 @@ describe('matchJobAd', () => {
     expect(result?.missing).toEqual(expect.arrayContaining(['Kubernetes', 'C++']));
   });
 
+  const SLASH_AD = 'We need someone for A/B testing, UI/UX and CI/CD, with strong design/research habits and/or 24/7 cover.';
+
+  it('keeps short slash terms whole', () => {
+    const labels = keyTerms(SLASH_AD).map((term) => term.label);
+    expect(labels).toEqual(expect.arrayContaining(['A/B testing', 'UI/UX', 'CI/CD', 'design', 'research']));
+    for (const noise of ['A', 'B', 'testing', 'UI', 'UX', 'CI', 'CD', 'and/or', '24/7']) {
+      expect(labels).not.toContain(noise);
+    }
+  });
+
+  it('does not take "usability testing" for A/B testing', () => {
+    expect(matchJobAd(SLASH_AD, sampleResume())?.missing).toContain('A/B testing');
+  });
+
+  it('finds a slash term however the CV writes it', () => {
+    const doc = sampleResume();
+    doc.skills[0].items = 'A/B tests, UI design, UX research, CI/CD';
+    expect(matchJobAd(SLASH_AD, doc)?.matched).toEqual(expect.arrayContaining(['A/B testing', 'UI/UX', 'CI/CD']));
+  });
+
+  it('wants both halves when the CV writes them apart', () => {
+    const doc = sampleResume();
+    doc.skills[0].items = 'CI pipelines';
+    expect(matchJobAd(SLASH_AD, doc)?.missing).toContain('CI/CD');
+  });
+
+  it('lets "HTML/CSS" on the CV answer for "CSS"', () => {
+    const ad = 'The person we hire writes CSS every day and reviews the CSS of other people.';
+    expect(matchJobAd(ad, sampleResume())?.matched).toContain('CSS');
+  });
+
   it('does not count words from a section that is hidden on the page', () => {
     const doc = sampleResume();
     doc.sections.hidden.skills = true;

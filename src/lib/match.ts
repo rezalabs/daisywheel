@@ -36,15 +36,16 @@ kualifikasi lamaran lokasi lowongan maksimal memiliki memahami mampu minimal pel
 persyaratan posisi syarat tahun tanggung jawab tim usia
 `;
 
+const LISTED = new Set(`${STOPWORDS} ${BOILERPLATE}`.split(/\s+/).filter(Boolean));
 /** Listed words are ignored in every inflection: "know" covers "knows". */
-const IGNORED = new Set(`${STOPWORDS} ${BOILERPLATE}`.split(/\s+/).filter(Boolean).flatMap((word) => [word, stem(word)]));
+const IGNORED = new Set([...LISTED].flatMap((word) => [word, stem(word)]));
 
 /** An ad shorter than this has no emphasis to read. */
 const MIN_AD_WORDS = 12;
 const MAX_TERMS = 24;
 
 interface Term {
-  /** The word as the ad writes it most recently, for display. */
+  /** The word as the ad first writes it, for display. */
   label: string;
   stems: string[];
   count: number;
@@ -55,14 +56,21 @@ export interface MatchResult {
   missing: string[];
 }
 
-/** Words keep the marks that carry meaning in job ads: C++, C#, Node.js, UI/UX. */
+/** A slash between two short halves makes one term (A/B, CI/CD, UI/UX). Longer
+ *  ones separate words, so "HTML/CSS" on a CV answers for "CSS". */
+const SLASH_TERM = String.raw`(?<![\p{L}\p{N}./])[\p{L}\p{N}]{1,3}/[\p{L}\p{N}]{1,3}(?![\p{L}\p{N}+#/])`;
+/** Words keep the marks that carry meaning in job ads: C++, C#, Node.js. */
+const TOKEN = new RegExp(String.raw`${SLASH_TERM}|[\p{L}\p{N}][\p{L}\p{N}+#.'’-]*`, 'gu');
+const SLASH = new RegExp(`(${SLASH_TERM})|/`, 'gu');
+
 function words(text: string): string[] {
-  return (text.match(/[\p{L}\p{N}][\p{L}\p{N}+#.'’-]*/gu) ?? []).map((w) => w.replace(/[.'’-]+$/, '')).filter(Boolean);
+  return (text.match(TOKEN) ?? []).map((w) => w.replace(/[.'’-]+$/, '')).filter(Boolean);
 }
 
 /** Folds English inflections together (designs, designed, designing). */
 export function stem(word: string): string {
   const w = word.toLowerCase().replace(/['’]s$/, '');
+  if (w.includes('/')) return w;
   if (w.length < 5) return w.length === 4 ? w.replace(/([^s])s$/, '$1') : w;
   return w
     .replace(/ies$/, 'y')
@@ -71,8 +79,18 @@ export function stem(word: string): string {
     .replace(/e$/, '');
 }
 
-const isTerm = (word: string): boolean =>
-  word.length > 1 && !/^[\d.+-]+$/.test(word) && !IGNORED.has(word.toLowerCase()) && !IGNORED.has(stem(word));
+const isIgnored = (word: string): boolean => {
+  const lower = word.toLowerCase();
+  /* A slash term is noise only when both halves are listed words: "and/or".
+   * Their stems are no guide, since "being" leaves "b", the B of "A/B". */
+  if (lower.includes('/')) return lower.split('/').every((half) => LISTED.has(half));
+  return IGNORED.has(lower) || IGNORED.has(stem(lower));
+};
+
+const isTerm = (word: string): boolean => word.length > 1 && !/^[\d.+/-]+$/.test(word) && !isIgnored(word);
+
+/** "A/B" or "I/O": names nothing without the word after it. */
+const isLetterPair = (word: string): boolean => /^.\/.$/u.test(word);
 
 export function keyTerms(ad: string): Term[] {
   const singles = new Map<string, Term>();
@@ -84,15 +102,26 @@ export function keyTerms(ad: string): Term[] {
     map.set(key, term);
   };
 
-  /* Pairs must not reach across a line break or punctuation. */
-  for (const phrase of ad.split(/[\n,;:()•|/]+|[.!?]\s/)) {
+  /* Pairs must not reach across a line break, punctuation, or a slash that
+   * separates words. */
+  const lines = ad.replace(SLASH, (_slash, term: string | undefined) => term ?? '\n');
+  for (const phrase of lines.split(/[\n,;:()•|]+|[.!?]\s/)) {
     const list = words(phrase);
-    list.forEach((word, i) => {
-      if (!isTerm(word)) return;
-      count(singles, word, [stem(word)]);
+    for (let i = 0; i < list.length; i++) {
+      const word = list[i];
+      if (!isTerm(word)) continue;
       const next = list[i + 1];
-      if (next && isTerm(next)) count(pairs, `${word} ${next}`, [stem(word), stem(next)]);
-    });
+      if (next && isTerm(next)) {
+        /* Counted once, as one term: neither half stands for it. */
+        if (isLetterPair(word)) {
+          count(singles, `${word} ${next}`, [stem(word), stem(next)]);
+          i++;
+          continue;
+        }
+        if (!isLetterPair(next)) count(pairs, `${word} ${next}`, [stem(word), stem(next)]);
+      }
+      count(singles, word, [stem(word)]);
+    }
   }
 
   const phrases = [...pairs.values()].filter((p) => p.count > 1);
@@ -111,11 +140,18 @@ export function keyTerms(ad: string): Term[] {
 /** Null while the ad is too short to say anything. */
 export function matchJobAd(ad: string, resume: Resume): MatchResult | null {
   if (words(ad).length < MIN_AD_WORDS) return null;
-  /* Slashes separate words, so "HTML/CSS" on the CV answers for "CSS". */
-  const cv = ` ${words(toPlainText(resume)).map(stem).join(' ')} `;
+  /* The CV is read twice: slash terms whole, and with every slash as a space. */
+  const text = toPlainText(resume);
+  const readings = [text, text.replaceAll('/', ' ')].map((t) => ` ${words(t).map(stem).join(' ')} `);
+  const has = (phrase: string) => readings.some((cv) => cv.includes(` ${phrase} `));
+  /* "UI/UX" is also there when the CV writes UI and UX apart. */
+  const hasHalves = (stems: string[]) => {
+    const halves = stems.length === 1 && !isLetterPair(stems[0]) ? stems[0].split('/') : [];
+    return halves.length === 2 && halves.every(has);
+  };
   const result: MatchResult = { matched: [], missing: [] };
   for (const term of keyTerms(ad)) {
-    (cv.includes(` ${term.stems.join(' ')} `) ? result.matched : result.missing).push(term.label);
+    (has(term.stems.join(' ')) || hasHalves(term.stems) ? result.matched : result.missing).push(term.label);
   }
   return result;
 }
