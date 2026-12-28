@@ -253,6 +253,19 @@ test('printing produces a true A4 PDF containing only the resume', async ({ page
   }
 });
 
+test('printing mid-way through a template change still prints the sheet in place', async ({ page }) => {
+  await page.goto('/daisywheel/');
+  await loadSample(page);
+
+  /* A long feed keeps the sheet mid-slide, however slow this run is. */
+  await page.evaluate(() => document.documentElement.style.setProperty('--duration-feed', '60000'));
+  await page.getByRole('button', { name: 'Classic' }).click();
+  await expect(page.locator('.stage')).not.toHaveCSS('transform', 'none');
+
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.stage')).toHaveCSS('transform', 'none');
+});
+
 test('print media hides every piece of app chrome', async ({ page }) => {
   await page.goto('/daisywheel/');
   await loadSample(page);

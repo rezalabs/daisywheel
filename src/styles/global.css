@@ -523,6 +523,9 @@ textarea.field-control { min-height: 76px; line-height: 1.5; resize: vertical; }
     border-radius: 0 !important;
   }
 
+  /* The stage too: the slide a new template feeds in with must not move the
+   * printed sheet, and only an important rule outranks a running animation. */
+  .stage,
   .paper-scale {
     transform: none !important;
   }
