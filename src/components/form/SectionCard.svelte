@@ -97,8 +97,9 @@
 </section>
 
 <style>
-  /* Jumping to a section must clear the sticky chip strip (56px + rule). */
-  .sec-card { scroll-margin-top: 60px; border-top: 1px solid var(--border-rule); }
+  /* Jumping to a section must clear the sticky chip strip, whose height
+   * SectionNav measures; one row is 56px. */
+  .sec-card { scroll-margin-top: calc(var(--strip-height, 56px) + 4px); border-top: 1px solid var(--border-rule); }
   #sec-profile { border-top: none; }
   .sec-card.is-hidden { border-top-style: dashed; }
   .sec-head {

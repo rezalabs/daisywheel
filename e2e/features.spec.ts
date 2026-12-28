@@ -311,6 +311,51 @@ test('section strip jumps, unfolds, and follows the scroll', async ({ page }) =>
   await expect(nav.getByRole('button', { name: 'Personal details' })).toHaveAttribute('aria-current', 'true');
 });
 
+for (const { width, height } of [
+  { width: 1024, height: 640 },
+  { width: 1366, height: 768 },
+]) {
+  test(`section strip shows every shortcut and clears the headings at ${width}x${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    /* Sections slide into place as the sample loads; a jump made mid-slide
+     * would aim at where a section was passing through. */
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await loadSample(page);
+
+    for (const language of ['EN', 'ID']) {
+      await page.getByRole('button', { name: language, exact: true }).first().click();
+      const nav = page.locator('.sec-nav');
+      const hidden = await nav.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        return [...el.querySelectorAll('.chip')].filter((chip) => chip.getBoundingClientRect().right > box.right).length;
+      });
+      expect(hidden, language).toBe(0);
+      expect(await nav.locator('.chip').evaluateAll((chips) => new Set(chips.map((c) => (c as HTMLElement).offsetTop)).size), language).toBe(2);
+
+      for (const id of ['skills', 'experience']) {
+        const chip = nav.locator(`[data-id="${id}"]`);
+        await chip.click();
+        await expect(chip, `${language} ${id}`).toHaveAttribute('aria-current', 'true');
+        const covered = () =>
+          page.evaluate(
+            (section) =>
+              document.querySelector('.sec-nav')!.getBoundingClientRect().bottom -
+              document.querySelector(`#sec-${section} .sec-title`)!.getBoundingClientRect().top,
+            id,
+          );
+        await expect.poll(covered, { message: `${language} ${id}` }).toBeLessThan(0);
+      }
+    }
+  });
+}
+
+test('section strip stays one sideways row on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await loadSample(page);
+  const rows = await page.locator('.sec-nav .chip').evaluateAll((chips) => new Set(chips.map((c) => (c as HTMLElement).offsetTop)).size);
+  expect(rows).toBe(1);
+});
+
 test('a browser that refuses to save says so and offers the export', async ({ page }) => {
   await loadSample(page);
   await page.evaluate(() => {

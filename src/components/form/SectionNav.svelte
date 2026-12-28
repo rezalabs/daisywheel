@@ -11,20 +11,39 @@
   const ids = $derived<SectionId[]>(['profile', ...resume.sections.order]);
   let active = $state<SectionId>('profile');
   let nav: HTMLElement;
+  /* The strip wraps to as many rows as the pane and the language need. */
+  let stripHeight = $state(0);
+  let paneHeight = $state(0);
 
-  /* The section whose head last crossed the top third of the pane is the
+  $effect(() => {
+    const root = nav.closest<HTMLElement>('.editor-pane');
+    if (!root || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      stripHeight = nav.offsetHeight;
+      paneHeight = root.clientHeight;
+      /* Jumping to a section stops just under the strip. */
+      root.style.setProperty('--strip-height', `${stripHeight}px`);
+    });
+    ro.observe(nav);
+    ro.observe(root);
+    return () => ro.disconnect();
+  });
+
+  /* The section whose head last crossed the band just under the strip is the
    * one being read. */
   $effect(() => {
     void ids;
     const root = nav.closest('.editor-pane');
     if (!root || typeof IntersectionObserver === 'undefined') return;
+    const top = stripHeight + 8;
+    const bottom = Math.max(0, paneHeight - top - 40);
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) active = entry.target.id.replace('sec-', '') as SectionId;
         }
       },
-      { root, rootMargin: '-15% 0px -80% 0px' },
+      { root, rootMargin: `-${top}px 0px -${bottom}px 0px` },
     );
     root.querySelectorAll('.sec-card').forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -71,15 +90,11 @@
     top: 0;
     z-index: 5;
     display: flex;
+    flex-wrap: wrap;
     gap: var(--space-1);
     padding: var(--space-3) var(--space-5) var(--space-2);
-    overflow-x: auto;
     background: var(--surface-page);
     border-bottom: 1px solid var(--border-rule);
-    scroll-behavior: smooth;
-    scrollbar-width: none;
-    /* Fades the cut-off chip, so it reads as "there is more". */
-    mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
   }
   .chip {
     display: inline-flex;
@@ -98,7 +113,6 @@
     cursor: pointer;
     transition: background-color var(--duration-strike) ease, color var(--duration-strike) ease;
   }
-  .chip:last-child { margin-inline-end: 40px; }
   .chip:hover { color: var(--text); background: var(--surface-selected); }
   .chip.active { color: var(--text-on-strong); background: var(--fill-strong); }
   .chip.off { text-decoration: line-through; }
@@ -106,6 +120,24 @@
   .chip.active:focus-visible { outline-color: var(--yolk); }
   .chip-petal path { fill: none; stroke: currentcolor; stroke-width: 1.5; }
   .chip-petal.open path { fill: var(--yolk); stroke: currentcolor; }
+  /* Tight enough for the eight shortcuts to take two rows in either language,
+   * down to the narrowest editor pane. */
+  @media (min-width: 601px) {
+    .sec-nav { gap: 2px; padding-inline: var(--space-2); }
+    .chip { gap: var(--space-1); padding-inline: var(--space-2); }
+  }
+  /* On a phone several rows would crowd the form: one row that swipes. */
+  @media (max-width: 600px) {
+    .sec-nav {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      /* Fades the cut-off chip, so it reads as "there is more". */
+      mask-image: linear-gradient(to right, #000 calc(100% - 40px), transparent);
+    }
+    .chip:last-child { margin-inline-end: 40px; }
+  }
   @media (max-width: 480px) {
     .sec-nav { padding-inline: var(--space-4); }
     .chip { min-height: 38px; }
