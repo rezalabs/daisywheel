@@ -97,17 +97,8 @@ export function sampleResume(): Resume {
         link: 'github.com/raniwijaya/katalog',
         description: 'Catalog app for 120 local small businesses, used by 8 marketplaces.',
       },
-      {
-        id: 'prj-2',
-        name: 'DesignOps Kit',
-        link: 'raniwijaya.design/designops',
-        description: 'Open source design operations guide with 1.4k GitHub stars.',
-      },
     ],
-    certifications: [
-      { id: 'crt-1', name: 'Google UX Design Certificate', issuer: 'Google', year: '2022' },
-      { id: 'crt-2', name: 'Certified Professional Scrum Master I', issuer: 'Scrum.org', year: '2021' },
-    ],
+    certifications: [{ id: 'crt-1', name: 'Google UX Design Certificate', issuer: 'Google', year: '2022' }],
     languages: [
       { id: 'lng-1', name: 'Indonesian', level: 'Native speaker' },
       { id: 'lng-2', name: 'English', level: 'Professional (C1)' },

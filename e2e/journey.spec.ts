@@ -37,7 +37,7 @@ test('sample journey: paper renders and the score reaches 100', async ({ page })
   await expect(page.locator('.p-bullets li')).toHaveCount(7);
   await expect(page.locator('.ring-num')).toHaveText('100');
   await expect(page.getByText('Strong CV!')).toBeVisible();
-  await expect(page.locator('.pages-note')).toContainText('A4 pages');
+  await expect(page.locator('.pages-note')).toContainText('1 A4 page');
 });
 
 test('interface language switches to Indonesian without touching the paper', async ({ page }) => {
@@ -219,11 +219,6 @@ test('printing produces a true A4 PDF containing only the resume', async ({ page
 
   expect(raw).toMatch(/MediaBox\s*\[0 0 59[45][0-9.]* 84[01][0-9.]*\]/);
   expect(pdf.length).toBeGreaterThan(20_000);
-  /* Two A4 pages when uncompressed page objects are visible in the stream;
-   * zero when Chromium packs them into object streams. Either is valid. */
-  const pageCount = (raw.match(/\/Type\s*\/Page[^s]/g) ?? []).length;
-  expect([0, 2]).toContain(pageCount);
-
   /* The printed artifact must carry the resume and nothing else. */
   const { PDFParse } = await import('pdf-parse');
   const parser = new PDFParse({ data: pdf });
@@ -250,6 +245,24 @@ test('printing produces a true A4 PDF containing only the resume', async ({ page
     'Personal details',
   ]) {
     expect(text, `toolbar chrome leaked into PDF: ${leaked}`).not.toContain(leaked);
+  }
+});
+
+test('the sample prints on one A4 page in every template', async ({ page }) => {
+  /* A new template feeds in; printing mid-slide would capture it off place. */
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/daisywheel/');
+  await loadSample(page);
+  const { PDFParse } = await import('pdf-parse');
+
+  for (const template of ['Classic', 'Modern', 'Compact']) {
+    await page.getByRole('button', { name: template }).click();
+    await expect(page.locator('.paper')).toHaveClass(new RegExp(`tpl-${template.toLowerCase()}`));
+
+    const parser = new PDFParse({ data: await page.pdf({ preferCSSPageSize: true }) });
+    const { pages } = await parser.getText();
+    await parser.destroy();
+    expect(pages.length, template).toBe(1);
   }
 });
 
@@ -312,6 +325,15 @@ test('mobile: the page count is measured once the hidden paper is shown', async 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/daisywheel/');
   await loadSample(page);
+
+  /* An unmeasured paper reads as one page, so the CV has to be longer. */
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('daisywheel:resume'))).not.toBeNull();
+  await page.evaluate(() => {
+    const doc = JSON.parse(localStorage.getItem('daisywheel:resume')!);
+    doc.experience = [...doc.experience, ...doc.experience.map((e: { id: string }) => ({ ...e, id: `${e.id}-again` }))];
+    localStorage.setItem('daisywheel:resume', JSON.stringify(doc));
+  });
+  await page.reload();
 
   await page.getByRole('tab', { name: 'Preview' }).click();
   await expect(page.locator('.pages-note')).toContainText('2 A4 pages');

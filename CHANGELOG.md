@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - Remove the redundant privacy sentence from the welcome screen and keep the credit separator in the accessible text.
+- Shorten the sample CV so it prints on one page in every template.
 - Describe in each score tip what the check actually looks for, and label the top score band "Strong CV!" instead of "ATS-ready!".
 
 ### Fixed
