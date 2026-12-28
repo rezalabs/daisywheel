@@ -355,7 +355,7 @@ test('welcome wheel: every petal is reachable by keyboard and explains its check
   await page.keyboard.press('ArrowLeft');
   await expect(page.locator('.slip')).toContainText('Right length');
   await page.locator('.petal', { hasText: 'Action verbs' }).locator('path').click();
-  await expect(page.locator('.slip')).toContainText('Start bullets with verbs');
+  await expect(page.locator('.slip')).toContainText('Start at least one bullet');
 });
 
 /** Real windows, browser bars included: a 1920x1080 screen at 150% scaling, a

@@ -27,7 +27,7 @@ describe('ScorePanel', () => {
     Object.assign(resume, sampleResume());
     const { container } = render(ScorePanel);
     expect(container.querySelector('.ring-num')?.textContent).toBe('100');
-    expect(container.textContent).toContain('ATS-ready!');
+    expect(container.textContent).toContain('Strong CV!');
   });
 
   it('lists every check with failed ones first once tips are opened', async () => {

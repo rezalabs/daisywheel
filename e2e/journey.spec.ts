@@ -36,7 +36,7 @@ test('sample journey: paper renders and the score reaches 100', async ({ page })
   await expect(page.locator('.p-h2')).toHaveCount(7);
   await expect(page.locator('.p-bullets li')).toHaveCount(7);
   await expect(page.locator('.ring-num')).toHaveText('100');
-  await expect(page.getByText('ATS-ready!')).toBeVisible();
+  await expect(page.getByText('Strong CV!')).toBeVisible();
   await expect(page.locator('.pages-note')).toContainText('A4 pages');
 });
 
