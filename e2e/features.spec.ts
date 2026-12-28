@@ -257,7 +257,7 @@ test('zoom steps in and out, scrolls both ways, and fits again', async ({ page }
   expect(await width()).toBeCloseTo(fit, 0);
 });
 
-/** Letter-spaced headings come out of a PDF as "S K I L L S". */
+/** Compared without case or spacing, which a PDF does not keep faithfully. */
 const squash = (text: string) => text.toLowerCase().replace(/\s+/g, '');
 
 /** Every combination that changes the layout, against the browser's own

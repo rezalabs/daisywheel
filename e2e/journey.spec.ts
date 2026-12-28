@@ -266,6 +266,57 @@ test('the sample prints on one A4 page in every template', async ({ page }) => {
   }
 });
 
+test('section headings come out of the PDF as whole words in every template', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/daisywheel/');
+  await loadSample(page);
+  const { PDFParse } = await import('pdf-parse');
+
+  for (const template of ['Classic', 'Modern', 'Compact']) {
+    await page.getByRole('button', { name: template }).click();
+    await expect(page.locator('.paper')).toHaveClass(new RegExp(`tpl-${template.toLowerCase()}`));
+
+    const parser = new PDFParse({ data: await page.pdf({ preferCSSPageSize: true }) });
+    const { text } = await parser.getText();
+    await parser.destroy();
+    for (const heading of ['SUMMARY', 'WORK EXPERIENCE', 'EDUCATION', 'SKILLS', 'PROJECTS', 'CERTIFICATIONS', 'LANGUAGES']) {
+      expect(text, `${template}: ${heading}`).toContain(heading);
+    }
+  }
+});
+
+/* A date pushed to the far edge reads as a column of its own to some PDF
+ * text extractors, which then list every date after the last job. */
+test('each date follows its title, even when the title wraps', async ({ page }) => {
+  await page.goto('/daisywheel/');
+  await loadSample(page);
+
+  const strays = () =>
+    page.locator('.p-entry-head').evaluateAll((heads) =>
+      heads.flatMap((head) => {
+        const date = head.querySelector('.p-date');
+        if (!date) return [];
+        const title = [...head.querySelector('.p-entry-title')!.getClientRects()].at(-1)!;
+        const box = date.getClientRects()[0];
+        const sameLine = box.top < title.bottom && box.bottom > title.top;
+        const follows = sameLine
+          ? box.left - title.right >= 0 && box.left - title.right < 40
+          : box.left - head.getBoundingClientRect().left < 40;
+        return follows ? [] : [head.textContent];
+      }),
+    );
+
+  for (const template of ['Classic', 'Modern', 'Compact']) {
+    await page.getByRole('button', { name: template }).click();
+    await expect(page.locator('.paper')).toHaveClass(new RegExp(`tpl-${template.toLowerCase()}`));
+    expect(await strays(), template).toEqual([]);
+  }
+
+  await page.getByLabel('Role', { exact: true }).first().fill('Principal Product Designer for Payments, Lending, Insurance and Merchant Growth Platforms across Southeast Asia');
+  await expect(page.locator('.p-entry-title').first()).toContainText('Southeast Asia');
+  expect(await strays()).toEqual([]);
+});
+
 test('printing mid-way through a template change still prints the sheet in place', async ({ page }) => {
   await page.goto('/daisywheel/');
   await loadSample(page);

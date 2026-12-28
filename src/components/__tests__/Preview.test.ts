@@ -46,6 +46,16 @@ describe('Preview (A4 paper)', () => {
     expect(container.querySelector('.p-date')?.textContent).toContain('Present');
   });
 
+  it('prints no date slot, and so no separator, for an entry without one', () => {
+    Object.assign(resume.experience[0], { start: '', end: '', current: false });
+    Object.assign(resume.education[0], { start: '', end: '' });
+    Object.assign(resume.certifications[0], { issuer: '', year: '' });
+    const dates = Array.from(render(Preview).container.querySelectorAll('.p-date'), (el) => el.textContent?.trim());
+    /* Two dated jobs and the project link remain. */
+    expect(dates).toHaveLength(3);
+    expect(dates).not.toContain('');
+  });
+
   it('switches the paper language, template, and accent from meta', () => {
     resume.meta.paperLang = 'id';
     resume.meta.template = 'compact';

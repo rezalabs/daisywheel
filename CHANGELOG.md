@@ -14,10 +14,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Remove the redundant privacy sentence from the welcome screen and keep the credit separator in the accessible text.
 - Shorten the sample CV so it prints on one page in every template.
+- Print each date, link, and issuer right after its title instead of at the right edge of the page.
+- Tighten the letter spacing of the printed section headings.
 - Describe in each score tip what the check actually looks for, and label the top score band "Strong CV!" instead of "ATS-ready!".
 
 ### Fixed
 
+- Keep section headings as whole words and dates with their jobs when software reads the text of the PDF.
 - Treat short slash terms such as A/B testing, CI/CD, and UI/UX as terms when matching a job ad.
 - Show every section shortcut above the editor on wider screens.
 - Keep the page in place in a PDF saved right after switching templates.

@@ -198,10 +198,11 @@
                   <section class="p-sec">
                     <h2 class="p-h2">{dict.experience}</h2>
                     {#each filled as entry (entry.id)}
+                      {@const when = dateRange(entry.start, entry.end, entry.current, present)}
                       <div class="p-entry">
                         <div class="p-entry-head">
                           <span class="p-entry-title">{entry.role}</span>
-                          <span class="p-date">{dateRange(entry.start, entry.end, entry.current, present)}</span>
+                          {#if when}<span class="p-date">{when}</span>{/if}
                         </div>
                         <div class="p-entry-sub">
                           <span>{[entry.company, entry.location].filter((s) => s.trim()).join(', ')}</span>
@@ -225,10 +226,11 @@
                   <section class="p-sec">
                     <h2 class="p-h2">{dict.education}</h2>
                     {#each filled as entry (entry.id)}
+                      {@const when = dateRange(entry.start, entry.end, false, present)}
                       <div class="p-entry">
                         <div class="p-entry-head">
                           <span class="p-entry-title">{entry.degree}</span>
-                          <span class="p-date">{dateRange(entry.start, entry.end, false, present)}</span>
+                          {#if when}<span class="p-date">{when}</span>{/if}
                         </div>
                         <div class="p-entry-sub">
                           <span>{[entry.school, entry.location].filter((s) => s.trim()).join(', ')}</span>
@@ -283,10 +285,11 @@
                   <section class="p-sec">
                     <h2 class="p-h2">{dict.certifications}</h2>
                     {#each filled as entry (entry.id)}
+                      {@const issued = [entry.issuer, entry.year].filter((s) => s.trim()).join(', ')}
                       <div class="p-entry p-entry-slim">
                         <div class="p-entry-head">
                           <span class="p-entry-title">{entry.name}</span>
-                          <span class="p-date">{[entry.issuer, entry.year].filter((s) => s.trim()).join(', ')}</span>
+                          {#if issued}<span class="p-date">{issued}</span>{/if}
                         </div>
                       </div>
                     {/each}
@@ -436,14 +439,21 @@
   .p-name { margin: 0; font-size: calc(25px * var(--paper-size)); line-height: 1.15; }
   .p-title { margin: 1.5mm 0 0; font-size: calc(13px * var(--paper-size)); color: var(--paper-soft); }
   .p-contact { margin: 2.2mm 0 0; font-size: calc(10.5px * var(--paper-size)); color: var(--paper-soft); overflow-wrap: anywhere; }
-  .p-h2 { margin: 0 0 2.6mm; font-size: calc(11px * var(--paper-size)); font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; }
+  /* Tracking wider than this makes PDF text extractors read a heading letter
+   * by letter ("S K I L L S"), so no template may widen it. */
+  .p-h2 { margin: 0 0 2.6mm; font-size: calc(11px * var(--paper-size)); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
   .p-summary { margin: 0; font-size: calc(11.5px * var(--paper-size)); line-height: 1.55; }
   .p-entry { margin-bottom: 3.4mm; break-inside: avoid; }
   .p-entry-slim { margin-bottom: 1.6mm; }
-  .p-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 6mm; }
+  /* The line takes the title's size, or the larger inherited one pads it. */
+  .p-entry-head { font-size: calc(12px * var(--paper-size)); }
   .p-entry-title { font-size: calc(12px * var(--paper-size)); font-weight: 700; }
-  .p-date { font-size: calc(10.5px * var(--paper-size)); color: var(--paper-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .p-link { word-break: break-all; white-space: normal; }
+  /* The date follows its title in the same line of text. Pushed to the far
+   * edge, some PDF text extractors read all the dates as a separate column. */
+  .p-date { margin-inline-start: 1mm; font-size: calc(10.5px * var(--paper-size)); color: var(--paper-soft); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  /* The empty alternative keeps screen readers from announcing the bar. */
+  .p-date::before { content: '| '; content: '| ' / ''; }
+  .p-link { overflow-wrap: anywhere; white-space: normal; }
   .p-entry-sub { margin-top: 0.6mm; font-size: calc(11px * var(--paper-size)); color: var(--paper-soft); }
   .p-detail { margin: 1mm 0 0; font-size: calc(10.8px * var(--paper-size)); line-height: 1.5; }
   .p-bullets { margin: 1.4mm 0 0; padding-left: 4.5mm; }
@@ -467,7 +477,6 @@
   .tpl-classic .p-h2 {
     padding-bottom: 1.2mm;
     font-size: calc(11.5px * var(--paper-size));
-    letter-spacing: 0.16em;
     border-bottom: 0.3mm solid var(--paper-rule);
   }
   .tpl-classic .p-date { font-style: italic; }
@@ -500,8 +509,9 @@
   .tpl-compact .p-name { font-size: calc(20px * var(--paper-size)); font-weight: 700; }
   .tpl-compact .p-title { margin-top: 0.8mm; font-size: calc(11.5px * var(--paper-size)); }
   .tpl-compact .p-contact { margin-top: 1.4mm; font-size: calc(9.5px * var(--paper-size)); }
-  .tpl-compact .p-h2 { margin-bottom: 1.8mm; font-size: calc(10px * var(--paper-size)); letter-spacing: 0.12em; color: var(--paper-accent); }
+  .tpl-compact .p-h2 { margin-bottom: 1.8mm; font-size: calc(10px * var(--paper-size)); color: var(--paper-accent); }
   .tpl-compact .p-entry { margin-bottom: 2.2mm; }
+  .tpl-compact .p-entry-head,
   .tpl-compact .p-entry-title { font-size: calc(11px * var(--paper-size)); }
   .tpl-compact .p-date { font-size: calc(9.5px * var(--paper-size)); }
   .tpl-compact .p-entry-sub { margin-top: 0.4mm; font-size: calc(10px * var(--paper-size)); }
