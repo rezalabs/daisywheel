@@ -23,6 +23,7 @@ Design tokens live in `src/styles/global.css` (OKLCH primitives, then semantic r
 Run `npm run verify` (typecheck, lint, lint:css, knip, tests, build) before considering work done. Individual gates: `npm run typecheck` (astro check + svelte-check), `npm run lint` (ESLint), `npm run lint:css` (Stylelint), `npm run knip` (dead code).
 
 - The E2E suite drives the built site, so run `npm run build` before `npm run test:e2e`. Playwright starts its own preview on port 32094 and serves the app under `/daisywheel/`, never reusing a running server, so the dev server on port 16909 (also under `/daisywheel/`) can keep running.
+- Astro allows one preview server per project, so stop a manual `astro preview` before `npm run test:e2e`.
 - Playwright deletes everything under `test-results/` at the start of each run; keep anything you need elsewhere.
 - Both interface languages are first-class: a new user-visible string needs a key in both dictionaries in `src/lib/i18n.ts`, and the i18n test fails if they drift apart.
 - The printed paper, the exported JSON shape (`version: 1`), and the twelve scored checks are contracts with tests around them; change a test only when the intended behaviour changed.
